@@ -1,5 +1,5 @@
 import L from 'leaflet'
-import regionLabels from '../web/regions.svg'
+import { chartSVG, names, labelLayout } from './basemap.js'
 
 // Only request tiles in the published chart rectangle. Outside is flat sea.
 const limits = [
@@ -37,20 +37,54 @@ export function drawChart(map) {
   }
   map.setMaxBounds(limitsForView(15))
   map.on('zoom resize',()=>{map.options.maxBounds=limitsForView(map.getZoom())})
-  new TileLayer('./assets/tiles/{z}/{x}/{y}.jpg', {
+  const original = new TileLayer('./assets/tiles/{z}/{x}/{y}.jpg', {
     noWrap:true, minZoom:9, maxNativeZoom:16, maxZoom:17, keepBuffer:2,
     bounds:[pixel(84,1276),pixel(940,155)]
-  }).addTo(map)
+  })
   // Cover subpixel cracks on composited tile boundaries. Preserve the
   // native 1:1 sampling when the zoom and device scale are both integral.
   map.on('zoom resize',()=>{
     const scaled = !Number.isInteger(map.getZoom()) || !Number.isInteger(devicePixelRatio)
     map.getPane('tilePane').classList.toggle('scaled', scaled)
   })
-  // Keep the labels as vectors. Rasterizing the entire chart as one image
-  // can require a 16384 × 20480 backing store at the highest zoom.
-  const labels = new DOMParser().parseFromString(regionLabels,'image/svg+xml').documentElement
-  labels.setAttribute('aria-label','蜿蜒海岸、恶魔之脊、马罗群岛、斯特拉尔湾、盖尔悬崖和皓寒之渚')
-  L.svgOverlay(labels, [pixel(0,1280),pixel(1024,0)], {zIndex:2}).addTo(map)
+  // A base map is a single source. The printed chart is available for
+  // comparison, but must never show through the Chinese vector chart.
+  const root = new DOMParser().parseFromString(chartSVG(),'image/svg+xml').documentElement
+  const chart = L.svgOverlay(root,[pixel(0,1280),pixel(1024,0)]).addTo(map)
+  const labels = root.querySelectorAll('#sea-names text')
+  const widths = [...root.querySelectorAll('#grid path[stroke-width],use,#ports')]
+    .map(node=>[node,Number(node.getAttribute('stroke-width'))])
+  const ports = root.querySelectorAll('#ports circle')
+  let lastWidth
+  function resizeSymbols() {
+    const scale = 2 ** (map.getZoom()-13)
+    // Keep the same projected outlines while limiting their screen weight.
+    const width = Math.min(1,6/scale)
+    if (lastWidth!==width) {
+      for (const [node,base] of widths) node.setAttribute('stroke-width',base*width)
+      for (const port of ports) port.setAttribute('r',2.55*width)
+      lastWidth=width
+    }
+    labels.forEach((label,i)=>{
+      const {x,y,size}=labelLayout(names[i],scale)
+      label.setAttribute('x',x)
+      label.setAttribute('y',y)
+      label.setAttribute('font-size',size)
+    })
+  }
+  map.on('zoom',resizeSymbols)
+  const toggle=document.querySelector('#basemap')
+  toggle.onclick=()=>{
+    const useOriginal = map.hasLayer(chart)
+    if (useOriginal) {
+      chart.remove()
+      original.addTo(map)
+    } else {
+      original.remove()
+      chart.addTo(map)
+    }
+    toggle.ariaPressed=String(useOriginal)
+    toggle.title=toggle.ariaLabel=useOriginal?'切换到中文海图':'对照原版英文海图'
+  }
   return limitsForView
 }

@@ -1,7 +1,7 @@
 import L from 'leaflet'
 import {
   ChevronLeft, ChevronRight, LocateFixed, Menu, Minus, Plus, Search, Share2,
-  NotebookText, MapPinPlus, X, createElement
+  NotebookText, MapPinPlus, Layers, X, createElement
 } from 'lucide'
 import { byId, groups, regions, categories, locations, gridRef } from './points.js'
 import captions from '../data/captions.json' with {type:'json'}
@@ -12,7 +12,7 @@ const $ = selector => document.querySelector(selector)
 const mobile = matchMedia('(max-width:760px)')
 const icons = {
   menu:Menu, search:Search, plus:Plus, minus:Minus, reset:LocateFixed, share:Share2,
-  left:ChevronLeft, right:ChevronRight, note:NotebookText, add:MapPinPlus, x:X
+  left:ChevronLeft, right:ChevronRight, note:NotebookText, add:MapPinPlus, layers:Layers, x:X
 }
 function el(tag, parent, text, className) {
   const node = document.createElement(tag)
@@ -498,6 +498,7 @@ for (const anchor of document.querySelectorAll('.social a.social-item')) {
 $('#tutorial-button').onclick=()=>{
   const body=dialog('使用帮助')
   for (const line of [
+    '默认显示中文海图。点击右下角的图层按钮可对照原版英文海图，再点一次切回。切换时保留视野、筛选和笔记。',
     '点击分类或分组标题显示、隐藏地点。按 / 搜索中文、英文或网格坐标，回车定位第一条结果。',
     '拖动海图平移，使用滚轮、触摸板双指滚动或捏合缩放。点击数字可放大这片区域。图标重叠时，点击弹窗中的“附近地点”选择地点，也可以用箭头切换。',
     '按出没时间筛选时，优先采用地点说明中的时间，其次采用原站标签。没有时间信息的地点始终保留。',

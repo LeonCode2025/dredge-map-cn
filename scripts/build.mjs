@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile, cp } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { makePage, mapLiteral, sourceURL } from './page.mjs'
+import { chartSVG } from '../src/basemap.js'
+import { verifyChart } from './verify-chart.mjs'
 
 const out = 'dist'
 await mkdir(out, { recursive: true })
@@ -40,11 +42,14 @@ if (process.argv[2] === '--source') {
   await writeFile('.cache/source.html', html)
   console.log('已生成本地复核文件。地点数 %d，移除广告容器 %d，待复核文本 %d。', audit.locations, audit.adCount, audit.review.length)
 } else {
+  const svg = chartSVG()
+  verifyChart(svg)
   await cp('web', out, { recursive: true })
   await cp('node_modules/leaflet/dist/leaflet.css', out + '/leaflet.css')
   const html = await readFile('web/index.html','utf8')
   const social = await readFile('data/social.html','utf8')
-  await build({ ...options, loader:{'.svg':'text'}, entryPoints: ['src/chart.js'], outfile: out + '/chart.js' })
+  await writeFile(out+'/regions.svg',svg)
+  await build({ ...options, entryPoints: ['src/chart.js'], outfile: out + '/chart.js' })
   let page = html.replace('<!-- social -->',()=>social)
   for (const asset of ['style.css','chart.js']) {
     const version = createHash('sha256').update(await readFile(out+'/'+asset)).digest('hex').slice(0,12)

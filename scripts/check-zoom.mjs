@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { locations } from '../src/points.js'
+import { checkCoasts } from './check-coasts.mjs'
 
 const near = (actual, expected, tolerance = .002) =>
   assert.ok(Math.abs(actual-expected) <= tolerance, actual+' ≠ '+expected)
@@ -12,7 +13,8 @@ async function exercise(page, url) {
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if (r.status()>=400) errors.push(r.url())})
   await page.goto(url,{waitUntil:'domcontentloaded'})
-  await page.waitForSelector('.leaflet-tile-loaded')
+  await page.waitForSelector('#sea-chart')
+  assert.equal(await page.locator('.leaflet-tile').count(),0)
   const view = async () => {
     await page.waitForSelector('#map:not(.zooming)')
     return page.evaluate(()=>{
@@ -25,17 +27,6 @@ async function exercise(page, url) {
   }
   const start = await view()
   near(start.zoom,15)
-  // Sample the three coastlines reported at Gale Cliffs and Stellar Basin
-  // plus printed letters and their borders, in zoom-15 chart coordinates.
-  const coverage = await page.evaluate(()=>{
-    const mask=[...document.querySelectorAll('#ink path')]
-    return [[2910,2869],[2264,2912],[1798,2884],[2851,3028],[1384,3086],[1759,3036],[1687,3068]].map(([x,y])=>
-      mask.some(path=>{
-        const local = path.transform.baseVal.consolidate().matrix.inverse()
-        return path.isPointInFill(new DOMPoint(x,y).matrixTransform(local))
-      }))
-  })
-  assert.deepEqual(coverage,[false,false,false,true,true,true,true])
   // Off-center anchor, with the left panel open. Measure a real marker's
   // displacement against the independent projected width of the SVG.
   const cursor = {clientX:start.x+122,clientY:start.y-54}
@@ -59,7 +50,16 @@ async function exercise(page, url) {
   await checkZoom(15)
   assert.deepEqual(await wheel([-64,-16]),[true,true])
   await checkZoom(15.25)
+  const before = await view()
+  await page.click('#basemap')
+  assert.equal(await page.locator('#sea-chart').count(),0)
+  assert.equal(await page.getAttribute('#basemap','aria-pressed'),'true')
+  await page.waitForFunction(()=>[...document.querySelectorAll('.leaflet-tile-loaded')].some(i=>i.naturalWidth>50))
   assert.ok(await page.locator('.leaflet-tile-loaded').first().evaluate(tile=>tile.offsetWidth>256))
+  await page.click('#basemap')
+  assert.equal(await page.locator('.leaflet-tile').count(),0)
+  assert.equal(await page.locator('#sea-chart').count(),1)
+  assert.deepEqual(await view(),before)
   await wheel([80])
   await checkZoom(15)
   await wheel([-50,50])
@@ -131,6 +131,9 @@ async function exercise(page, url) {
   await page.locator('dialog .result').filter({hasText:'筋线轴'}).click()
   assert.equal(await page.getAttribute('.detail','data-id'),'272956')
   await page.waitForLoadState('networkidle')
+  await page.click('.leaflet-popup-close-button')
+  await page.mouse.move(1,1)
+  await checkCoasts(page)
   assert.deepEqual(errors,[])
 }
 

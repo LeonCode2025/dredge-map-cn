@@ -1,5 +1,6 @@
 import world from '../data/world.json' with { type: 'json' }
 import { translate } from './copy.js'
+import { grid } from './basemap.js'
 
 export const groups = world.groups.map(g => ({
   ...g, title:translate(g.title),
@@ -13,8 +14,8 @@ export const regions = new Map(world.regions.map(r => [r.id, translate(r.title)]
 export function gridRef(lat, lng) {
   const x = (lng/360 + .5) * 2**21 - 4078*256
   const y = (.5 - Math.asinh(Math.tan(lat*Math.PI/180))/(2*Math.PI)) * 2**21 - 4078*256
-  const col = Math.floor((x-141.5)/40.03)
-  const row = 15 - Math.floor((y-197.4)/40.03)
+  const col = Math.floor((x-grid.left)/grid.step)
+  const row = 15 - Math.floor((y-grid.top)/grid.step)
   return col >= 0 && col < 19 && row >= -9 && row <= 15 ? String.fromCharCode(65+col) + row : ''
 }
 

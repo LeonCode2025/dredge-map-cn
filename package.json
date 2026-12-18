@@ -13,6 +13,7 @@
     "test": "node --test test/*.test.mjs",
     "test:browser": "node scripts/check-browser.mjs",
     "test:zoom": "node scripts/check-zoom.mjs",
+    "check": "npm test && npm run build && npm run review && npm run test:zoom && npm run test:browser",
     "sync": "node scripts/build.mjs --source",
     "review": "node scripts/review.mjs"
   },
