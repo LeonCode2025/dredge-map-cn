@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#171c1b">
-  <meta name="description" content="《渔帆暗涌》世界互动地图。查找鱼类、遗物、码头、委托、书籍、神龛和研究部件，追踪收集进度。">
+  <meta name="description" content="《渔帆暗涌》世界互动地图。查找鱼类、遗物、码头、委托、书籍、神龛和研究部件。">
   <title>渔帆暗涌互动地图 | MapGenie</title>
   <link rel="icon" href="./assets/favicon-96x96.png">
   <link rel="stylesheet" href="./leaflet.css">
@@ -16,7 +16,6 @@
   <nav id="header" aria-label="地图菜单">
     <a href="https://mapgenie.io/dredge"><img src="./assets/logo.png" height="32" alt="渔帆暗涌地图"></a>
     <button data-icon="menu" aria-label="分类菜单" id="mobile-menu"></button>
-    <button data-icon="user" aria-label="用户菜单" id="mobile-user"></button>
     <button data-icon="search" aria-label="搜索地图" id="mobile-search"></button>
   </nav>
   <main id="map" aria-label="渔帆暗涌世界地图"></main>
@@ -52,34 +51,12 @@
       </div>
     </div>
   </aside>
-  <aside id="right-sidebar" class="sidebar" aria-label="进度追踪">
-    <button aria-label="收起进度" class="sidebar-close" data-icon="right"></button>
-    <div id="user-panel" class="panel">
-      <h2>进度追踪</h2>
-      <div class="auth">
-        <a href="https://mapgenie.io/dredge/login" target="_blank" rel="noopener noreferrer">登录</a>
-        <a href="https://mapgenie.io/dredge/register" target="_blank" rel="noopener noreferrer">注册</a>
-      </div>
-      <div class="features">
-        <b>地图功能</b>
-        <ul><li>标记已找到的地点</li><li>追踪收集进度</li><li>添加自定义地点</li></ul>
-        <b>原站 PRO 功能</b>
-        <ul><li>与好友分享自定义地点</li><li>不限数量的进度追踪</li><li>为多周目创建独立档案</li><li>免广告</li></ul>
-      </div>
-      <hr>
-      <div id="local">
-        <div class="total">本机进度 <output id="count"></output></div>
-        <progress value="0" aria-label="探索进度"></progress>
-        <label><input id="hide-found" type="checkbox">隐藏已找到的地点</label>
-        <button id="notes" data-icon="note">我的笔记</button>
-      </div>
-    </div>
-  </aside>
   <div class="controls">
     <button id="zoom-in" aria-label="放大" data-icon="plus"></button>
     <button id="zoom-out" aria-label="缩小" data-icon="minus"></button>
     <button id="reset" aria-label="返回初始视野" data-icon="reset"></button>
     <button id="note" aria-label="添加笔记" data-icon="add"></button>
+    <button id="notes" aria-label="我的笔记" data-icon="note"></button>
     <button id="share" aria-label="复制地图链接" data-icon="share"></button>
   </div>
   <button id="filter-status" hidden></button>

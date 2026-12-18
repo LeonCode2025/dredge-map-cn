@@ -37,7 +37,7 @@ hr{border:none;border-top:1px solid var(--line);margin:10px 0}
 #search-input{min-width:0;flex:1;background:#101513}
 #search-input::placeholder{color:#95a29a}
 #search-wrapper button{color:var(--green);font-size:14px}
-#search-wrapper button:hover,.auth a:hover,.controls button:hover,#notes:hover{background:var(--green);color:#171c1b}
+#search-wrapper button:hover,.controls button:hover{background:var(--green);color:#171c1b}
 #categories{padding:0 0 14px}
 .group-heading{margin:12px 0 1px;font-size:17px;font-weight:500}
 .group-heading button{width:100%;text-align:left;padding:0 6px;color:var(--green);letter-spacing:2px}
@@ -53,22 +53,7 @@ hr{border:none;border-top:1px solid var(--line);margin:10px 0}
 #filters{font-size:13px;display:flex;justify-content:space-around;padding:8px 0 18px;border-top:1px solid var(--line)}
 #filters select{font-size:13px;padding:5px;margin-left:5px;border:1px solid var(--line);background:var(--bg)}
 #filter-status{position:fixed;top:8px;left:50%;background:var(--bg);font-size:13px;padding:9px 12px;border-radius:4px;z-index:900}
-#right-sidebar{right:0;width:220px;max-height:100%;text-align:center}
-#right-sidebar .sidebar-close{left:auto;right:100%}
-#right-sidebar.closed{transform:translateX(100%)}
-#user-panel{padding:14px 10px;font-size:13px;max-height:100vh}
-#user-panel h2{margin:0 0 10px;color:var(--green);font-size:18px;letter-spacing:2px;font-weight:500}
-.auth{display:flex;justify-content:center;gap:14px;margin:12px auto 17px}
-.auth a,#notes,.action{border:1px solid var(--green);color:var(--green);padding:6px 15px;border-radius:3px}
-.features ul{list-style:none;padding:0;margin:6px auto 16px;color:#cfdbd2;line-height:1.75}
-.features li:before{content:"✓";color:var(--green);margin-right:7px}
-#local{padding:4px 12px}
-.total{display:flex;justify-content:space-between}
-#count,progress{accent-color:var(--green);color:var(--green)}
-progress{display:block;width:100%;height:6px;margin:10px auto}
-#hide-found{vertical-align:middle;accent-color:var(--green);margin-right:6px}
-#notes{display:block;margin:14px auto 0}
-#notes svg{margin-right:6px}
+.action{border:1px solid var(--green);color:var(--green);padding:6px 15px;border-radius:3px}
 .controls{position:fixed;bottom:17px;right:15px;z-index:850;display:grid;background:#171c1bf5;border-radius:4px;box-shadow:0 1px 5px #0005;overflow:hidden}
 .controls button{width:36px;height:36px}
 .controls button+button{border-top:1px solid var(--line)}
@@ -76,8 +61,6 @@ progress{display:block;width:100%;height:6px;margin:10px auto}
 .pin{pointer-events:none!important;background:none;border:0;filter:drop-shadow(0 1px 1px #1009)}
 .marker-sprite{pointer-events:auto;height:40px;width:30px;transform:scale(var(--pin-scale));transform-origin:50% 100%;transition:transform .1s}
 .pin:hover .marker-sprite,.pin:focus-visible .marker-sprite,.pin.active .marker-sprite{transform:scale(1.25)}
-.pin.found{opacity:.5!important;filter:grayscale(1)}
-.pin.found:after{content:"✓";position:absolute;right:0;top:0;background:#111;color:white;border-radius:50%}
 .note-pin{display:grid;place-items:center;background:#171c1b;color:var(--green);border-radius:50%;border:1px solid}
 .result{display:flex;text-align:left;align-items:center;gap:8px;border-bottom:1px solid var(--line);width:100%;padding:10px 5px;font-size:14px}
 .result em{font-size:12px;font-style:normal;color:#adc1b2;margin-left:auto}
@@ -98,9 +81,9 @@ progress{display:block;width:100%;height:6px;margin:10px auto}
 .detail .text a,.detail .category-info a,.detail .guide{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 .detail img{width:100%;display:block;max-height:150px;object-fit:contain}
 .detail .photo{margin-top:10px;width:100%;cursor:zoom-in}
-.detail .actions{display:flex;gap:10px;justify-content:space-between;margin-top:13px}
-.detail .actions button{border:1px solid #608671;color:var(--green);padding:6px 10px;border-radius:3px}
-.detail .actions button:hover,.detail button[aria-pressed=true]{background:#355346}
+.detail .actions{display:flex;gap:10px;margin-top:13px}
+.detail .actions button{flex:1;border:1px solid #608671;color:var(--green);padding:6px 10px;border-radius:3px}
+.detail .actions button:hover{background:#355346}
 .detail nav{display:flex;gap:9px;align-items:center;justify-content:center;font-size:12px;margin-bottom:6px}
 .detail nav button{background:var(--line);height:25px;width:31px;border-radius:4px}
 .detail nav svg{width:15px}
@@ -128,7 +111,6 @@ dialog img{display:block;max-width:min(84vw,100%);max-height:68vh}
   #left-sidebar{width:min(404px,100vw)}
   #left-sidebar .panel{padding:12px}
   .sidebar-close,.sidebar-logo-link,.subtitle,.information,.social,.panel>hr:first-of-type{display:none}
-  #user-panel{max-height:calc(100vh - 50px)}
   #search-input{font-size:16px}
   .category-item{min-height:36px;font-size:14px}
   .controls{bottom:12px}

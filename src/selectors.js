@@ -10,8 +10,10 @@ export const ignored = [
   'input:not([placeholder])'
 ].join(',')
 export const attributes = ['title', 'placeholder', 'aria-label', 'alt', 'data-title', 'data-original-title', 'data-tooltip']
+// Keep the original site's mount points available to its scripts.
 export const css = `
 ${adSelector} { display:none !important }
+#right-sidebar, #navbar-toggler-user, #navbar-collapse-user { display:none !important }
 #left-sidebar.footer-large #categories, #left-sidebar.footer-large #search-results-wrapper {
   padding-bottom:0 !important;
 }

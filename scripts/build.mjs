@@ -13,7 +13,7 @@ await mkdir('release', { recursive:true })
 await writeFile('release/dredge-cn.user.js', `// ==UserScript==
 // @name         MapGenie 渔帆暗涌 · 简体中文
 // @namespace    https://github.com/LeonCode2025/dredge-map-cn
-// @version      1.0.0
+// @version      1.0.1
 // @match        https://mapgenie.io/dredge/maps/world*
 // @run-at       document-start
 // @grant        none
