@@ -26,16 +26,16 @@ async function exercise(page, url) {
   const start = await view()
   near(start.zoom,15)
   // Sample the three coastlines reported at Gale Cliffs and Stellar Basin
-  // plus two parts of the original lettering, in zoom-15 chart coordinates.
+  // plus printed letters and their borders, in zoom-15 chart coordinates.
   const coverage = await page.evaluate(()=>{
     const mask=[...document.querySelectorAll('#ink path')]
-    return [[2910,2869],[2264,2912],[1798,2884],[2851,3028],[1384,3086]].map(([x,y])=>
+    return [[2910,2869],[2264,2912],[1798,2884],[2851,3028],[1384,3086],[1759,3036],[1687,3068]].map(([x,y])=>
       mask.some(path=>{
         const local = path.transform.baseVal.consolidate().matrix.inverse()
         return path.isPointInFill(new DOMPoint(x,y).matrixTransform(local))
       }))
   })
-  assert.deepEqual(coverage,[false,false,false,true,true])
+  assert.deepEqual(coverage,[false,false,false,true,true,true,true])
   // Off-center anchor, with the left panel open. Measure a real marker's
   // displacement against the independent projected width of the SVG.
   const cursor = {clientX:start.x+122,clientY:start.y-54}
