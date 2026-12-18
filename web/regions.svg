@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1280" viewBox="0 0 1024 1280">
+<defs>
+  <path id="twisted" d="M218 345Q348 420 476 345"/>
+  <path id="spine" d="M606 336Q730 410 860 336"/>
+  <path id="marrows" d="M397 547Q523 622 647 547"/>
+  <path id="stellar" d="M211 736Q339 808 466 736"/>
+  <path id="cliffs" d="M584 717Q710 789 836 717"/>
+  <path id="reach" d="M347 1187Q487 1214 620 1187"/>
+  <pattern id="chart" patternUnits="userSpaceOnUse" x="141.5" y="197.4" width="40.03" height="40.03">
+    <rect width="40.03" height="40.03" fill="#d3c9b3"/>
+    <rect width="40.03" height="40.03" fill="none" stroke="#789479" stroke-width="2.35"/>
+  </pattern>
+</defs>
+<g stroke="url(#chart)" fill="none" stroke-width="25" stroke-linecap="round">
+  <use xlink:href="#twisted"/><use xlink:href="#spine"/><use xlink:href="#marrows"/><use xlink:href="#stellar"/><use xlink:href="#cliffs"/>
+</g>
+<g fill="#547a65" stroke="#d3c9b3" stroke-width="3" paint-order="stroke" font-family="SimSun,Songti SC,Noto Serif CJK SC,serif" font-weight="bold" font-size="21" letter-spacing="13" text-anchor="middle">
+  <text dy="7"><textPath xlink:href="#twisted" startOffset="52%">蜿蜒海岸</textPath></text>
+  <text dy="7"><textPath xlink:href="#spine" startOffset="52%">恶魔之脊</textPath></text>
+  <text dy="7"><textPath xlink:href="#marrows" startOffset="52%">马罗群岛</textPath></text>
+  <text dy="7"><textPath xlink:href="#stellar" startOffset="52%">斯特拉尔湾</textPath></text>
+  <text dy="7"><textPath xlink:href="#cliffs" startOffset="52%">盖尔悬崖</textPath></text>
+  <text dy="3"><textPath xlink:href="#reach" startOffset="52%">皓寒之渚</textPath></text>
+</g></svg>

@@ -23,7 +23,7 @@ export function mapLiteral(script) {
   throw new Error('未能读完 window.mapData，请检查网页是否完整')
 }
 
-export function makePage(source, bundle) {
+export function makePage(source, bundle, payload) {
   const $ = load(source)
   const untranslated = new Map()
   let fields = 0, changed = 0
@@ -31,7 +31,7 @@ export function makePage(source, bundle) {
     if (!original.trim()) return
     fields++
     if (original !== output) changed++
-    const visible = output.replace(/\]\([^)]*\)|<[^>]*>|https?:\/\/\S+|\b(Map\s?Genie|DLC|PRO|HTML|NPC|GPS|XP)\b/gi, '')
+    const visible = output.replace(/\]\([^)]*\)|<[^>]*>|https?:\/\/\S+|\b(Map\s?Genie|Facebook|Bluesky|Twitter|Reddit|WhatsApp|VK|DLC|PRO|HTML|NPC|GPS|XP)\b/gi, '')
     if (/[a-z]{2,}/i.test(visible)) {
       const key = original.trim()
       if (!untranslated.has(key)) untranslated.set(key, { path, source: key, result: output.trim(), occurrences: 0 })
@@ -60,12 +60,28 @@ export function makePage(source, bundle) {
     if (!literal) return
     const { start, end, data } = literal
     if (data.user || data.notes?.length || data.userLocations?.length) throw new Error('检测到个人数据，请使用未登录的公开页面')
+    if (!data.locations && payload) {
+      if (payload.map?.id !== data.map?.id || payload.user || payload.notes?.length) {
+        throw new Error('地图编号不一致或包含私人数据')
+      }
+      // The script hook handles the live request. Audit a separate copy here
+      // so a stale response cannot replace data served by the original site.
+      const { locations, regions, tags } = structuredClone(payload)
+      localizeData({locations, regions, tags}, report, 'api')
+      count = Object.keys(locations ?? {}).length
+      for (const group of data.groups ?? []) {
+        for (const c of group.categories) {
+          if (c.locations_count != null && Object.values(locations ?? {}).filter(p => p.category_id === c.id).length !== c.locations_count) {
+            throw new Error('接口点位数与页面分类不符，分类编号 ' + c.id)
+          }
+        }
+      }
+    } else count = Object.keys(data.locations ?? {}).length
     localizeData(data, report)
-    count = Object.keys(data.locations ?? {}).length
     const localized = JSON.stringify(data).replace(/</g, '\\u003c')
     $(node).text(script.slice(0, start) + localized + script.slice(end))
   })
-  if (!count) throw new Error('未找到含地点数据的 window.mapData。请核查网页格式，未覆盖现有版本。')
+  if (!count) throw new Error('缺少点位。异步页面请同时提供地图的公开 JSON 文件。')
 
   $('*').each((_, element) => {
     const el = $(element)

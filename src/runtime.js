@@ -1,21 +1,41 @@
 import { localizeData, translate } from './copy.js'
 import { adSelector, ignored, attributes, css } from './selectors.js'
 
-// For integration in the site's own template this runs before mapData is assigned.
-// For a generated snapshot the data is already localized in the HTML.
+// Current pages set the map metadata first, then assign each public API
+// collection. Older pages include all collections in the initial literal.
+function prepare(data) {
+  if (!data || typeof data !== 'object') return
+  localizeData(data)
+  if (!Object.isExtensible(data)) return
+  for (const field of ['locations', 'regions', 'maps', 'tags', 'tagsById']) {
+    if (Object.hasOwn(data, field)) continue
+    Object.defineProperty(data, field, {
+      configurable: true,
+      set(value) {
+        localizeData(value)
+        Object.defineProperty(this, field, { configurable:true, writable:true, enumerable:true, value })
+      }
+    })
+  }
+}
+
 if (!Object.hasOwn(window, 'mapData')) {
   Object.defineProperty(window, 'mapData', {
     configurable: true,
     set(data) {
       Object.defineProperty(window, 'mapData', { configurable: true, writable: true, enumerable: true, value: data })
-      localizeData(data)
+      prepare(data)
     }
   })
 } else {
-  localizeData(window.mapData)
+  prepare(window.mapData)
 }
 
 function patchAttributes(element) {
+  if (element.id === 'left-sidebar' && element.classList.contains('footer-large')) {
+    element.classList.remove('footer-large')
+    for (const child of element.querySelectorAll('#categories,#search-results-wrapper')) child.style.paddingBottom = '0'
+  }
   for (const name of attributes) {
     const value = element.getAttribute(name)
     if (!value) continue

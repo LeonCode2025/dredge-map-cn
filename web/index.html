@@ -3,73 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#181f27">
+  <meta name="theme-color" content="#171c1b">
+  <meta name="description" content="《渔帆暗涌》世界互动地图。查找鱼类、遗物、码头、委托、书籍、神龛和研究部件，追踪收集进度。">
   <title>渔帆暗涌互动地图 | MapGenie</title>
-  <link rel="icon" href="./mark.svg">
+  <link rel="icon" href="./assets/favicon-96x96.png">
   <link rel="stylesheet" href="./leaflet.css">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./chart.js"></script>
 </head>
-<body>
-  <main id="chart" aria-label="渔帆暗涌世界地图"></main>
-  <button id="backdrop" aria-label="收起侧栏" tabindex="-1"></button>
-  <aside id="left-sidebar" aria-label="地图筛选">
-    <header>
-      <img width="28" height="28" src="./mark.svg" alt="">
-      <b>MAP<span>GENIE</span></b>
-      <button id="help" title="地图说明" aria-label="地图说明" data-icon="info"></button>
-    </header>
-    <div class="title"><h1>渔帆暗涌</h1><span>世界地图</span></div>
-    <label id="searchbar">
-      <i data-icon="search"></i>
-      <input id="search" aria-label="搜索地图" type="search" placeholder="搜索地点、任务、鱼类…" autocomplete="off">
-      <kbd>/</kbd>
-    </label>
-    <div id="scroll">
-      <div id="categories">
-        <div class="actions">
-          <button id="show" data-icon="eye">全部显示</button>
-          <button id="hide" data-icon="eyeOff">全部隐藏</button>
-        </div>
-        <div id="filters"></div>
-        <h2>快速定位</h2>
-        <div id="regions"></div>
+<body class="theme-dredge map-526">
+<div id="app">
+  <nav id="header" aria-label="地图菜单">
+    <a href="https://mapgenie.io/dredge"><img src="./assets/logo.png" height="32" alt="渔帆暗涌地图"></a>
+    <button data-icon="menu" aria-label="分类菜单" id="mobile-menu"></button>
+    <button data-icon="user" aria-label="用户菜单" id="mobile-user"></button>
+    <button data-icon="search" aria-label="搜索地图" id="mobile-search"></button>
+  </nav>
+  <main id="map" aria-label="渔帆暗涌世界地图"></main>
+  <button id="backdrop" aria-label="收起菜单" tabindex="-1" hidden></button>
+  <aside id="left-sidebar" class="sidebar" aria-label="地点分类">
+    <button aria-label="收起分类" class="sidebar-close" data-icon="left"></button>
+    <div class="panel">
+      <a href="https://mapgenie.io/dredge" class="sidebar-logo-link">
+        <img id="logo-sidebar" src="./assets/logo-512.png" alt="渔帆暗涌地图">
+      </a>
+      <h1 class="subtitle">渔帆暗涌互动地图</h1>
+      <p class="information"><b>更新：</b>《冰寒之境》地图现已上线！</p>
+      <!-- social -->
+      <hr>
+      <div class="button-panel" id="left-sidebar-buttons">
+        <button id="tutorial-button" aria-label="使用帮助">?</button>
+        <button id="show-all">全部显示</button>
+        <button id="hide-all">全部隐藏</button>
       </div>
-      <div id="results" hidden></div>
+      <hr>
+      <div id="sidebar-categories-wrapper">
+        <form id="search-wrapper" role="search">
+          <button id="search-close" type="button" aria-label="清空搜索" data-icon="x" hidden></button>
+          <input id="search-input" type="search" placeholder="搜索…" autocomplete="off" aria-label="搜索地图地点">
+          <button id="search-submit">搜索</button>
+        </form>
+        <div id="search-results-wrapper" hidden></div>
+        <div id="categories"></div>
+        <div id="filters">
+          <label>区域<select id="region" aria-label="按区域筛选"><option value="">全部区域</option></select></label>
+          <label>出没时间<select id="time" aria-label="按出没时间筛选"><option value="">全天</option><option value="53">白天</option><option value="54">夜晚</option></select></label>
+        </div>
+      </div>
     </div>
-    <footer>
-      <div><span data-icon="checkCircle">探索进度</span><strong id="count"></strong></div>
-      <progress value="0" max="58" aria-label="探索进度"></progress>
-      <label><input id="hide-found" type="checkbox">隐藏已找到的地点</label>
-    </footer>
   </aside>
-  <div class="control" id="left">
-    <button id="sidebar" aria-label="收起侧栏" aria-controls="left-sidebar" aria-expanded="true"></button>
-    <div class="stack">
-      <button id="zoom-in" aria-label="放大" data-icon="plus"></button>
-      <button id="zoom-out" aria-label="缩小" data-icon="minus"></button>
+  <aside id="right-sidebar" class="sidebar" aria-label="进度追踪">
+    <button aria-label="收起进度" class="sidebar-close" data-icon="right"></button>
+    <div id="user-panel" class="panel">
+      <h2>进度追踪</h2>
+      <div class="auth">
+        <a href="https://mapgenie.io/dredge/login" target="_blank" rel="noopener noreferrer">登录</a>
+        <a href="https://mapgenie.io/dredge/register" target="_blank" rel="noopener noreferrer">注册</a>
+      </div>
+      <div class="features">
+        <b>地图功能</b>
+        <ul><li>标记已找到的地点</li><li>追踪收集进度</li><li>添加自定义地点</li></ul>
+        <b>原站 PRO 功能</b>
+        <ul><li>与好友分享自定义地点</li><li>不限数量的进度追踪</li><li>为多周目创建独立档案</li><li>免广告</li></ul>
+      </div>
+      <hr>
+      <div id="local">
+        <div class="total">本机进度 <output id="count"></output></div>
+        <progress value="0" aria-label="探索进度"></progress>
+        <label><input id="hide-found" type="checkbox">隐藏已找到的地点</label>
+        <button id="notes" data-icon="note">我的笔记</button>
+      </div>
     </div>
-    <button id="reset" aria-label="回到主海域" data-icon="reset"></button>
-  </div>
-  <button id="mobile-title" data-icon="search">渔帆暗涌</button>
-  <div class="control" id="right">
-    <button id="layers" aria-label="地图图层" aria-expanded="false" aria-controls="options" data-icon="layers"></button>
+  </aside>
+  <div class="controls">
+    <button id="zoom-in" aria-label="放大" data-icon="plus"></button>
+    <button id="zoom-out" aria-label="缩小" data-icon="minus"></button>
+    <button id="reset" aria-label="返回初始视野" data-icon="reset"></button>
+    <button id="note" aria-label="添加笔记" data-icon="add"></button>
     <button id="share" aria-label="复制地图链接" data-icon="share"></button>
-    <div id="options" hidden>
-      <label><input type="checkbox" id="grid" checked>坐标网格</label>
-      <label><input type="checkbox" id="labels" checked>海域名称</label>
-    </div>
   </div>
-  <output id="coordinate" aria-label="网格坐标" aria-live="off">J8</output>
-  <button id="credits">独立示意图 · 数据说明</button>
-  <div id="toast" role="status"></div>
-  <dialog id="about" aria-labelledby="about-title">
+  <button id="filter-status" hidden></button>
+  <dialog id="dialog" aria-labelledby="heading">
     <form method="dialog"><button aria-label="关闭" data-icon="x"></button></form>
-    <h2 id="about-title">关于这张海图</h2>
-    <p>这是《渔帆暗涌》的中文参考图，收录部分码头、任务、书籍和珍奇鱼类。海岸与点位为示意，鱼类和蒙面人按所在网格标注。游戏内请以实际位置为准。</p>
-    <p>点击带数字的标记可切换同地条目。点击「快速定位」里的海域名称，可前往南部冰区等区域。搜索支持中文、英文和网格坐标。</p>
-    <p>探索进度只保存在当前浏览器，不会同步至游戏存档或 MapGenie 账户。</p>
-    <a href="https://mapgenie.io/dredge/maps/world" rel="noopener" target="_blank">在 MapGenie 查看原版世界地图 ↗</a>
+    <h2 id="heading"></h2>
+    <div id="dialog-body"></div>
   </dialog>
+  <div id="toast" role="status"></div>
+</div>
 </body>
 </html>

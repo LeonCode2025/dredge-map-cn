@@ -9,7 +9,7 @@ export const ignored = [
   '[contenteditable]', '[translate="no"]', '.user-note', '.note-body', '.comment-body', '.username',
   'input:not([placeholder])'
 ].join(',')
-export const attributes = ['title', 'placeholder', 'aria-label', 'alt', 'data-original-title', 'data-tooltip']
+export const attributes = ['title', 'placeholder', 'aria-label', 'alt', 'data-title', 'data-original-title', 'data-tooltip']
 export const css = `
 ${adSelector} { display:none !important }
 #left-sidebar.footer-large #categories, #left-sidebar.footer-large #search-results-wrapper {

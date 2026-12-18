@@ -16,6 +16,8 @@ function phrase(text) {
   const exact = dictionary.get(key(text))
   if (exact) return exact
   if (!/[a-z]/i.test(text)) return text
+  const limit = text.match(/^Free users can (track|mark) up to (\d+) locations\.$/i)
+  if (limit) return '免费用户最多可' + (limit[1].toLowerCase()==='track'?'追踪':'标记') + ' ' + limit[2] + ' 个地点。'
   const count = text.match(/^(\d+)\s+(locations?|results?|found|remaining|markers?|notes?|items?)$/i)
   if (count) {
     const unit = count[2].toLowerCase().replace(/s$/, '')
@@ -59,8 +61,8 @@ export function translate(text) {
   return text.replace(source, () => result)
 }
 
-const displayFields = new Set(['name', 'title', 'description', 'label', 'hint', 'subtitle', 'popup_title', 'tooltip'])
-const privateFields = new Set(['users', 'user', 'comments', 'notes', 'author', 'profile', 'settings', 'config', 'icons', 'media', 'images'])
+const displayFields = new Set(['name', 'title', 'description', 'info', 'template', 'label', 'hint', 'subtitle', 'popup_title', 'tooltip'])
+const privateFields = new Set(['users', 'user', 'comments', 'notes', 'sharedNotes', 'userLocations', 'author', 'profile', 'settings', 'config', 'icons', 'media', 'images'])
 
 export function localizeData(value, report = () => {}, path = 'mapData') {
   if (!value || typeof value !== 'object') return
