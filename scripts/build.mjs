@@ -1,4 +1,5 @@
 import { build } from 'esbuild'
+import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile, cp } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { makePage, mapLiteral, sourceURL } from './page.mjs'
@@ -43,7 +44,12 @@ if (process.argv[2] === '--source') {
   await cp('node_modules/leaflet/dist/leaflet.css', out + '/leaflet.css')
   const html = await readFile('web/index.html','utf8')
   const social = await readFile('data/social.html','utf8')
-  await writeFile(out+'/index.html',html.replace('<!-- social -->',()=>social))
-  await build({ ...options, entryPoints: ['src/chart.js'], outfile: out + '/chart.js' })
+  await build({ ...options, loader:{'.svg':'text'}, entryPoints: ['src/chart.js'], outfile: out + '/chart.js' })
+  let page = html.replace('<!-- social -->',()=>social)
+  for (const asset of ['style.css','chart.js']) {
+    const version = createHash('sha256').update(await readFile(out+'/'+asset)).digest('hex').slice(0,12)
+    page = page.replace('./'+asset,'./'+asset+'?v='+version)
+  }
+  await writeFile(out+'/index.html',page)
   console.log('已生成原站归档的本地中文版和原站简中脚本。')
 }

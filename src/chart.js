@@ -6,6 +6,7 @@ import {
 import { byId, groups, regions, categories, locations, gridRef } from './points.js'
 import captions from '../data/captions.json' with {type:'json'}
 import { drawChart } from './tiles.js'
+import { enableZoom } from './zoom.js'
 
 const $ = selector => document.querySelector(selector)
 const mobile = matchMedia('(max-width:760px)')
@@ -53,11 +54,13 @@ function save(key, list) {
   try { localStorage.setItem('dredge-world:' + key,JSON.stringify([...list])) }
   catch { toast('无法写入本机存储，记录仅本次有效') }
 }
-const notes = load('notes').filter(n => n && typeof n.text==='string' && Array.isArray(n.ll) && n.ll.length===2 && n.ll.every(Number.isFinite))
+const notes = load('notes').filter(n => n && typeof n.text==='string' && Array.isArray(n.ll) &&
+  n.ll.length===2 && n.ll.every(Number.isFinite) && Math.abs(n.ll[0])<=90 && Math.abs(n.ll[1])<=180)
 const left = $('#left-sidebar'), search = $('#search-input')
 const sidebarToggle = left.querySelector('.sidebar-close')
 function sidebar(open) {
   left.classList.toggle('closed',!open)
+  $('#app').classList.toggle('with-sidebar',open && !mobile.matches)
   left.querySelector('.panel').inert = !open
   sidebarToggle.ariaLabel = sidebarToggle.title = open ? '收起分类' : '展开分类'
   sidebarToggle.ariaExpanded = $('#mobile-menu').ariaExpanded = String(open)
@@ -69,39 +72,48 @@ sidebarToggle.onclick = $('#mobile-menu').onclick = () => sidebar(left.classList
 $('#backdrop').onclick = () => sidebar(false)
 function startSearch() {
   sidebar(true)
-  search.focus()
+  search.focus({preventScroll:true})
+  left.querySelector('.panel').scrollTop = 0
+  search.select()
 }
 $('#mobile-search').onclick = startSearch
 
 const map = L.map('map',{
   zoomControl:false, attributionControl:false, minZoom:9, maxZoom:17, zoomSnap:0,
-  zoomDelta:.5, maxBounds:[[.535,-.86],[.82,-.55]], maxBoundsViscosity:1, fadeAnimation:false,
+  zoomDelta:.5, maxBoundsViscosity:1, fadeAnimation:false, bounceAtZoomLimits:false,
+  scrollWheelZoom:false, doubleClickZoom:false, zoomAnimation:false,
 })
-drawChart(map)
+const limitsForView = drawChart(map)
+const zoomInput = enableZoom(map, limitsForView)
 const home = [.70398670982156,-.7015]
-function padding() {
-  const width = mobile.matches || left.classList.contains('closed') ? 0 : left.offsetWidth
-  return { paddingTopLeft:[width+20,25], paddingBottomRight:[20,25] }
-}
 function center(ll,zoom) {
-  map.stop()
-  const {paddingTopLeft:a,paddingBottomRight:b} = padding()
-  const offset = L.point(b).subtract(a).divideBy(2)
-  map.setView(map.unproject(map.project(ll,zoom).add(offset),zoom),zoom,{animate:false})
+  zoomInput.finish()
+  map.options.maxBounds = limitsForView(zoom)
+  map.setView(ll,zoom,{animate:false})
 }
 function reset() {
+  place(false)
   map.closePopup()
   center(home,mobile.matches ? 14 : 15)
 }
 function scalePins() {
   const scale = Math.min(1, Math.max(.5, .86 * (2 ** ((map.getZoom()-15) * .28))))
   $('#map').style.setProperty('--pin-scale',scale)
+  $('#zoom-in').disabled = map.getZoom() >= map.getMaxZoom()
+  $('#zoom-out').disabled = map.getZoom() <= map.getMinZoom()
 }
-map.on('zoomend',scalePins)
+let selected, placing = false
+map.on('zoomend zoomlevelschange',scalePins)
+map.on('zoomstart',()=>{
+  map.closePopup()
+  $('#map').classList.add('zooming')
+})
+map.on('zoomend',()=>$('#map').classList.remove('zooming'))
+new ResizeObserver(()=>map.invalidateSize({animate:false})).observe($('#map'))
 reset()
 $('#reset').onclick = reset
-$('#zoom-in').onclick = () => map.zoomIn()
-$('#zoom-out').onclick = () => map.zoomOut()
+$('#zoom-in').onclick = () => zoomInput.step(.5)
+$('#zoom-out').onclick = () => zoomInput.step(-.5)
 const visible = new Set(categories.keys())
 const region = $('#region'), time = $('#time')
 for (const [id,title] of regions) el('option',region,title).value = id
@@ -120,12 +132,73 @@ function sprite(c, type) {
   return tag
 }
 const pins = new Map()
-let selected, placing = false
+const clusters = L.layerGroup().addTo(map)
+// Keep a buffer for dragging. Offscreen pins need no style updates during a
+// pinch, and tabbing through the map should visit only the visible area.
+let viewport
+const Pin = L.Marker.extend({
+  update() {
+    const node = this.getElement()
+    if (!node || !viewport) return L.Marker.prototype.update.call(this)
+    const outside = !viewport.contains(this.getLatLng())
+    if (outside !== node.classList.contains('offscreen')) node.classList.toggle('offscreen',outside)
+    return outside ? this : L.Marker.prototype.update.call(this)
+  }
+})
+function refreshViewport() {
+  viewport = map.getBounds().pad(.2)
+}
+refreshViewport()
+map.on('zoom viewreset',refreshViewport)
+map.on('move',L.Util.throttle(()=>{
+  if ($('#map').classList.contains('zooming')) return
+  refreshViewport()
+  for (const pin of pins.values()) {
+    const node = pin.getElement()
+    if (node && node.classList.contains('offscreen') === viewport.contains(pin.getLatLng())) pin.update()
+  }
+},80))
+// Rebuild once after a zoom, never on each animation frame. Use projected
+// map coordinates so panning doesn't reshuffle the groups.
+function groupPins() {
+  clusters.clearLayers()
+  const zoom = map.getZoom()
+  const groups = []
+  for (const p of locations) {
+    const node = pins.get(p.id).getElement()
+    if (!node) continue
+    if (node.hidden) node.hidden = false
+    if (zoom >= 14) continue
+    const pos = map.project(p.ll)
+    const nearby = groups.find(g=>g.pos.distanceTo(pos)<40)
+    if (nearby) nearby.points.push(p)
+    else groups.push({pos,points:[p]})
+  }
+  for (const {points} of groups) {
+    if (points.length === 1) continue
+    for (const p of points) pins.get(p.id).getElement().hidden = true
+    const count = String(points.length)
+    const icon = L.divIcon({className:'cluster',html:count,iconSize:[32,32]})
+    const marker = L.marker(points[0].ll,{icon,title:'放大查看 '+count+' 个地点'})
+    marker.on('click',()=>{
+      map.closePopup()
+      const bounds = L.latLngBounds(points.map(p=>p.ll))
+      center(bounds.getCenter(), Math.min(15,Math.max(14,zoom+1.5)))
+    })
+    marker.addTo(clusters)
+    marker.getElement().ariaLabel=marker.options.title
+  }
+}
+map.on('zoomend',groupPins)
 for (const p of locations) {
   const icon = L.divIcon({ className:'pin', html:sprite(p.category), iconSize:[30,40],iconAnchor:[15,40] })
-  const marker = L.marker(p.ll,{icon, riseOnHover:true,keyboard:true,autoPanOnFocus:false})
-  marker.on('click', () => openPoint(p))
+  const marker = new Pin(p.ll,{icon, riseOnHover:true,keyboard:true,autoPanOnFocus:false})
   marker.bindTooltip(p.title, {direction:'top',offset:[0,-39]})
+  marker.on('click', () => {
+    marker.closeTooltip()
+    if (placing) { place(false); editNote(p.ll) }
+    else openPoint(p)
+  })
   marker.on('add',() => {
     const node = marker.getElement()
     node.ariaLabel = [p.title,p.ref].filter(Boolean).join(' · ')
@@ -140,6 +213,7 @@ function update() {
     if (included(p)) marker.addTo(map)
     else marker.remove()
   }
+  groupPins()
   for (const b of document.querySelectorAll('.category-item')) b.ariaPressed=String(visible.has(Number(b.dataset.id)))
   const active = [region,time].filter(n=>n.value).map(n=>n.selectedOptions[0].textContent)
   $('#filter-status').hidden=!active.length
@@ -181,7 +255,8 @@ region.onchange=() => {
   const list = locations.filter(p => p.region_id===Number(region.value))
   if (region.value && list.length) {
     if (mobile.matches) sidebar(false)
-    map.fitBounds(list.map(p=>p.ll),{...padding(),maxZoom:15})
+    zoomInput.finish()
+    map.fitBounds(list.map(p=>p.ll),{paddingTopLeft:[28,58],paddingBottomRight:[53,30],maxZoom:15,animate:false})
   }
 }
 
@@ -198,14 +273,17 @@ function renderText(parent, text) {
   }
 }
 function openPoint(p,focus=false,neighbors) {
+  zoomInput.finish()
+  place(false)
   map.closePopup()
   if (!included(p)) {
     visible.add(p.category_id)
-    clearFilters()
+    if (region.value && p.region_id!==Number(region.value)) region.value=''
+    if (time.value && p.times.length && !p.times.includes(Number(time.value))) time.value=''
     update()
   }
   if (mobile.matches) sidebar(false)
-  if (focus) center(p.ll,Math.max(map.getZoom(),15))
+  if (focus || map.getZoom()<14) center(p.ll,Math.max(map.getZoom(),15))
   const marker = pins.get(p.id)
   marker.closeTooltip()
   const node = marker.getElement()
@@ -222,7 +300,20 @@ function openPoint(p,focus=false,neighbors) {
     const prev=button(nav,'',()=>step(-1))
     prev.ariaLabel='上一条'
     decorate(prev,'left')
-    el('span',nav,'附近地点 '+(i+1)+' / '+nearby.length)
+    const picker=button(nav,'附近地点 '+(i+1)+' / '+nearby.length,()=>{
+      const body=dialog('附近地点')
+      for (const q of nearby) {
+        const item=button(body,'',()=>{
+          $('#dialog').close()
+          openPoint(q,false,nearby)
+        },'result')
+        item.append(sprite(q.category,'glyph'))
+        el('span',item,q.title)
+        el('em',item,q.category.title)
+        if (q===p) item.setAttribute('aria-current','true')
+      }
+    },'nearby')
+    picker.title='选择附近地点'
     const next=button(nav,'',()=>step(1))
     next.ariaLabel='下一条'
     decorate(next,'right')
@@ -257,10 +348,13 @@ function openPoint(p,focus=false,neighbors) {
   const actions=el('div',detail,'','actions')
   button(actions,'笔记',()=>editNote(p.ll))
   button(actions,'分享',()=>copy(link(p.id)))
-  const pad=padding()
+  // Reserve room for the toolbar only when the popup reaches it.
+  const low = map.latLngToContainerPoint(p.ll).y > map.getSize().y - $('.controls').offsetHeight
+  if (low) detail.classList.add('near-controls')
   const popup=L.popup({
     offset:[0,-34],maxWidth:330,
-    autoPanPaddingTopLeft:pad.paddingTopLeft,autoPanPaddingBottomRight:pad.paddingBottomRight,
+    autoPanPaddingTopLeft:[mobile.matches?10:18,$('#filter-status').hidden?25:52],
+    autoPanPaddingBottomRight:[low?56:18,25],
   }).setLatLng(p.ll).setContent(detail).openOn(map)
   const close=popup.getElement().querySelector('.leaflet-popup-close-button')
   close.ariaLabel=close.title='关闭'
@@ -274,8 +368,11 @@ function listResults() {
   $('#search-close').hidden=box.hidden=!q
   box.replaceChildren()
   if (!q) return
-  const list=locations.filter(p=>[p.title,p.name,p.ref,p.category.title,p.region,p.description?.replace(/https:[^)]+/g,'')].some(t=>t?.toLowerCase().includes(q)))
-  list.sort((a,b)=>Number(b.title===q)-Number(a.title===q))
+  const grid=/^[a-s](?:-?[0-9]|1[0-5])$/.test(q)
+  const list=locations.filter(p=>grid ? p.ref===q.toUpperCase() :
+    [p.title,p.name,p.ref,p.category.title,p.region,p.description?.replace(/https:[^)]+/g,'')].some(t=>t?.toLowerCase().includes(q)))
+  const exact=p=>Number(p.title.toLowerCase()===q || p.name.toLowerCase()===q)
+  list.sort((a,b)=>exact(b)-exact(a))
   el('h2',box,list.length?'搜索结果 · '+list.length:'没有匹配结果')
   for (const p of list) {
     const item=button(box,'',()=>openPoint(p,true),'result')
@@ -292,11 +389,12 @@ search.oninput=listResults
 $('#search-close').onclick=clearSearch
 $('#search-wrapper').onsubmit=e=>{
   e.preventDefault()
-  if (search.value.trim()) $('.result')?.click()
+  if (search.value.trim()) $('#search-results-wrapper .result')?.click()
   else search.focus()
 }
 function editNote(ll, existing) {
-  const body=dialog((existing?'编辑':'添加')+'笔记 · '+gridRef(...ll))
+  place(false)
+  const body=dialog([(existing?'编辑':'添加')+'笔记',gridRef(...ll)].filter(Boolean).join(' · '))
   const input=el('textarea',body)
   input.value=existing?.text || ''
   input.placeholder='在此记录线索…'
@@ -325,13 +423,14 @@ function drawNotes(){
     const marker=L.marker(note.ll,{icon:L.divIcon({className:'note-pin',html,iconSize:[28,28]})}).addTo(noteLayer)
     marker.bindTooltip(el('span',null,note.text.slice(0,50)))
     marker.getElement().ariaLabel='编辑笔记'
-    marker.on('click',()=>editNote(note.ll,note))
+    marker.on('click',()=>{marker.closeTooltip();editNote(note.ll,note)})
   }
 }
 $('#notes').onclick=()=>{
+  place(false)
   const body=dialog('我的笔记')
   if(!notes.length) el('p',body,'点击地图右下角的添加笔记按钮，再选择位置。也可以在地点详情里添加笔记。')
-  for(const note of notes)button(body,gridRef(...note.ll)+' · '+note.text.slice(0,34),()=>{
+  for(const note of notes)button(body,[gridRef(...note.ll),note.text.slice(0,34)].filter(Boolean).join(' · '),()=>{
     center(note.ll,16)
     editNote(note.ll,note)
   },'result')
@@ -340,7 +439,10 @@ function place(state) {
   placing=state
   $('#map').classList.toggle('placing',state)
   $('#note').ariaPressed=String(state)
-  if(state)toast('点击地图添加笔记，再按一次取消')
+  if(state) {
+    map.closePopup()
+    toast('点击地图添加笔记，再按一次取消')
+  } else if ($('#toast').textContent.startsWith('点击地图添加笔记')) toast('')
 }
 $('#note').onclick=()=>place(!placing)
 map.on('click',e=>{
@@ -397,7 +499,7 @@ $('#tutorial-button').onclick=()=>{
   const body=dialog('使用帮助')
   for (const line of [
     '点击分类或分组标题显示、隐藏地点。按 / 搜索中文、英文或网格坐标，回车定位第一条结果。',
-    '滚轮或双指缩放，拖动海图平移。点击图标查看详情，位置接近时可用箭头切换。',
+    '拖动海图平移，使用滚轮、触摸板双指滚动或捏合缩放。点击数字可放大这片区域。图标重叠时，点击弹窗中的“附近地点”选择地点，也可以用箭头切换。',
     '按出没时间筛选时，优先采用地点说明中的时间，其次采用原站标签。没有时间信息的地点始终保留。',
     '右键点击地图空白处可添加笔记或复制坐标。右下角的工具栏可以添加和查看笔记。笔记只保存在本机浏览器。',
   ]) el('p',body,line)
@@ -408,7 +510,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter' && e.target===$('#embed-button'))$('#embed-button').click()
   if(e.key==='Escape'){
     place(false)
-    if(mobile.matches && !search.value)$('#backdrop').click()
+    if (e.target===search && search.value) {e.preventDefault();clearSearch()}
+    else if (mobile.matches) sidebar(false)
   }
 })
 function followLink(){
@@ -418,7 +521,10 @@ function followLink(){
   const [lat,lng,z]=query.has('zoom')
     ? [Number(query.get('y')),Number(query.get('x')),Number(query.get('zoom'))+1]
     : location.hash.slice(1).split(',').map(Number)
-  if(lat>.5&&lat<.9&&lng>-.9&&lng<-.5&&Number.isFinite(z))map.setView([lat,lng],z,{animate:false})
+  if(lat>.5&&lat<.9&&lng>-.9&&lng<-.5&&Number.isFinite(z)) {
+    map.closePopup()
+    center([lat,lng],Math.min(map.getMaxZoom(),Math.max(map.getMinZoom(),z)))
+  }
 }
 update()
 drawNotes()

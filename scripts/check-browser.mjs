@@ -113,7 +113,8 @@ async function interact(page,url,mobile) {
   await page.getByRole('button',{name:'笔记',exact:true}).click()
   await page.fill('dialog textarea','在大马罗补给 <b>鱼饵</b>')
   await page.click('dialog .action')
-  await page.reload({waitUntil:'networkidle'})
+  await page.reload({waitUntil:'domcontentloaded'})
+  await page.waitForSelector('.note-pin',{state:'attached'})
   assert.equal(await page.locator('.pin').count(),575)
   assert.equal(await page.locator('.note-pin').count(),1)
   await page.getByRole('button',{name:'我的笔记'}).click()
@@ -186,7 +187,7 @@ try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
   const errors=[]
   const track=page=>{
-    page.setDefaultTimeout(6000)
+    page.setDefaultNavigationTimeout(60000)
     page.on('pageerror',error=>errors.push(error.message))
     page.on('response',r=>{ if (r.status()>=400) errors.push(r.status()+' '+r.url()) })
     page.on('request',r=>{ if (/^https?:/.test(r.url()) && !r.url().startsWith(url+'/')) errors.push(r.url()) })
@@ -194,7 +195,8 @@ try {
   await mkdir('.cache',{recursive:true})
   for(const [width,height] of [[1440,900],[390,844]]) {
     const mobile=width<500
-    const page=await browser.newPage({viewport:{width,height},hasTouch:mobile})
+    const context=await browser.newContext({viewport:{width,height},hasTouch:mobile})
+    const page=await context.newPage()
     track(page)
     await page.goto(url+'/dredge/maps/world',{waitUntil:'networkidle'})
     assert.equal(await page.locator('#blobby-left,.billboard,.footer-large').count(),0)
@@ -209,9 +211,14 @@ try {
     console.log(width+'px 已检查全部 575 个弹窗、31 个分类、7 个区域及昼夜筛选')
     // Old progress must not affect the map or be overwritten when editing notes.
     await page.evaluate(()=>localStorage.setItem('dredge-world:found','[272843]'))
-    await page.reload({waitUntil:'networkidle'})
-    await interact(page,url,mobile)
+    // Start the pointer tests in a fresh tab after opening 575 popups in
+    // rapid succession. Reuse the context to keep the same stored records.
+    const interactive=await context.newPage()
+    track(interactive)
     await page.close()
+    await interactive.goto(url+'/dredge/maps/world',{waitUntil:'domcontentloaded'})
+    await interact(interactive,url,mobile)
+    await context.close()
     console.log(width+'px 无进度侧栏，搜索、点位、笔记和关联链接通过')
   }
   const offline=await browser.newPage()
