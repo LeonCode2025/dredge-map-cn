@@ -1,24 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1280" viewBox="0 0 1024 1280">
-<defs>
-  <path id="twisted" d="M218 345Q348 420 476 345"/>
-  <path id="spine" d="M606 336Q730 410 860 336"/>
-  <path id="marrows" d="M397 547Q523 622 647 547"/>
-  <path id="stellar" d="M211 736Q339 808 466 736"/>
-  <path id="cliffs" d="M584 717Q710 789 836 717"/>
-  <path id="reach" d="M347 1187Q487 1214 620 1187"/>
-  <pattern id="chart" patternUnits="userSpaceOnUse" x="141.5" y="197.4" width="40.03" height="40.03">
-    <rect width="40.03" height="40.03" fill="#d3c9b3"/>
-    <rect width="40.03" height="40.03" fill="none" stroke="#789479" stroke-width="2.35"/>
-  </pattern>
-</defs>
-<g stroke="url(#chart)" fill="none" stroke-width="25" stroke-linecap="round">
-  <use xlink:href="#twisted"/><use xlink:href="#spine"/><use xlink:href="#marrows"/><use xlink:href="#stellar"/><use xlink:href="#cliffs"/>
-</g>
-<g fill="#547a65" stroke="#d3c9b3" stroke-width="3" paint-order="stroke" font-family="SimSun,Songti SC,Noto Serif CJK SC,serif" font-weight="bold" font-size="21" letter-spacing="13" text-anchor="middle">
-  <text dy="7"><textPath xlink:href="#twisted" startOffset="52%">蜿蜒海岸</textPath></text>
-  <text dy="7"><textPath xlink:href="#spine" startOffset="52%">恶魔之脊</textPath></text>
-  <text dy="7"><textPath xlink:href="#marrows" startOffset="52%">马罗群岛</textPath></text>
-  <text dy="7"><textPath xlink:href="#stellar" startOffset="52%">斯特拉尔湾</textPath></text>
-  <text dy="7"><textPath xlink:href="#cliffs" startOffset="52%">盖尔悬崖</textPath></text>
-  <text dy="3"><textPath xlink:href="#reach" startOffset="52%">皓寒之渚</textPath></text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1280" viewBox="0 0 4096 5120" preserveAspectRatio="none">
+  <defs>
+    <!-- Printed letter extents at zoom 15. Leave the coastline and the space between words transparent. -->
+    <clipPath id="ink">
+      <path transform="translate(816 1296)" d="M49 130L87 52Q336 198 586 192L586 274Q289 269 49 130Z
+        M610 188Q851 182 1031 62L1046 75Q1086 108 1058 139Q826 269 614 271Z"/>
+      <path transform="translate(2364 1264)" d="M51 121L92 49Q316 177 617 181L617 267Q283 260 51 121Z
+        M668 172Q880 145 1033 49L1075 125Q888 239 672 257Z"/>
+      <path transform="translate(1544 2108)" d="M43 132L73 53Q190 119 315 156L289 237Q156 204 43 132Z
+        M339 251L356 235L370 188L357 183L359 173L401 178L416 182L468 186L562 191L657 179L751 157L830 136L860 220Q620 300 339 251Z
+        M840 148L887 121L896 124L899 116L961 92L957 184L902 202Z
+        M970 114L964 76L975 55L997 55L1008 32L1026 33L1057 66L1057 73L1074 71L1094 91L1077 135L998 148L985 118Z"/>
+      <path transform="translate(792 2852)" d="M48 127L79 57Q311 188 511 187L640 196L637 280Q310 286 63 151Z
+        M668 184Q841 154 958 104L991 174Q822 255 676 270Z
+        M958 104L981 92L1009 100L991 82L1039 61L1068 142L998 172Z"/>
+      <path transform="translate(2264 2792)" d="M73 88Q74 27 128 45L174 64L145 140L98 126Z
+        M168 156L224 92Q342 148 473 156L466 239Q295 221 168 156Z
+        M533 195Q551 153 600 164L616 173L622 246L537 246Z
+        M646 159L733 150Q883 116 1034 32L1074 99Q899 218 655 242L656 182L646 174Z"/>
+    </clipPath>
+    <path id="twisted" d="M872 1389Q1362 1673 1882 1390"/>
+    <path id="spine" d="M2420 1354Q2920 1635 3435 1354"/>
+    <path id="marrows" d="M1590 2200Q2094 2480 2600 2200"/>
+    <path id="stellar" d="M845 2956Q1350 3228 1853 2956"/>
+    <path id="cliffs" d="M2344 2874Q2828 3124 3322 2874"/>
+    <path id="reach" d="M1388 4748Q1948 4856 2480 4748"/>
+  </defs>
+  <g clip-path="url(#ink)" style="isolation:isolate">
+    <rect width="4096" height="5120" fill="#d3c8b2"/>
+    <!-- Match the surveyed positions of the printed grid. A repeating pattern drifts at the east edge. -->
+    <path fill="none" stroke="#739679" stroke-width="9" d="M886 1200V3200M1046 1200V3200M1206.5 1200V3200M1367 1200V3200M1527 1200V3200M1687 1200V3200M1847.5 1200V3200M2008 1200V3200M2168 1200V3200M2328.5 1200V3200M2489 1200V3200M2649 1200V3200M2809 1200V3200M2969.5 1200V3200M3130 1200V3200M3290 1200V3200M3450 1200V3200
+      M800 1431H3500M800 1591H3500M800 2233H3500M800 2393H3500M800 2874H3500M800 3034H3500"/>
+  </g>
+  <!-- Continue the four shore outlines interrupted by the original lettering. -->
+  <g fill="#9d927e" stroke="#758d75" stroke-width="6" stroke-linejoin="round">
+    <path transform="translate(1544 2108)" d="M335 196V164L350 149L373 155L372 182L359 221Z
+      M1003 56L1010 37L1023 39L1048 65L1048 79L1033 90L1017 82Z
+      M970 88L975 62L997 62L1009 89L1034 96L1059 79L1072 79L1086 92L1074 125L1030 132L1004 139L994 118L1004 104L989 94Z"/>
+    <path transform="translate(792 2852)" d="M968 44L970 26L992 4L1012 14L1045 50L1032 70L1040 94L1018 99L987 83L988 62Z"/>
+    <path transform="translate(2264 2792)" fill="#d3c8b2" stroke="#665a43" d="M610 164L625 150L641 155L642 164L656 166L654 181L633 180L625 184Z"/>
+  </g>
+  <g fill="none" stroke="#d3c8b2" stroke-width="4" stroke-linejoin="round">
+    <path transform="translate(1544 2108)" d="M341 193V166L352 155L367 159L366 181L357 209Z
+      M1010 56L1015 44L1021 45L1042 68L1042 76L1033 83L1021 77Z
+      M976 85L980 68L993 68L1004 94L1036 102L1061 85L1069 85L1079 95L1069 119L1028 126L1007 132L1001 118L1012 102L990 88Z"/>
+    <path transform="translate(792 2852)" d="M974 41L976 29L993 11L1009 20L1038 51L1026 69L1033 90L1018 93L993 80L994 60Z"/>
+  </g>
+  <!-- Explicit inter-character gaps avoid the trailing letter spacing difference in WebKit. -->
+  <g fill="#4b735d" stroke="#d3c8b2" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-family="Songti SC,SimSun,Noto Serif CJK SC,serif" font-weight="bold" font-size="76" text-anchor="middle">
+    <text dy="26" dx="0 52 52 52"><textPath xlink:href="#twisted" startOffset="50%">蜿蜒海岸</textPath></text>
+    <text dy="26" dx="0 52 52 52"><textPath xlink:href="#spine" startOffset="50%">恶魔之脊</textPath></text>
+    <text dy="26" dx="0 42 42 42"><textPath xlink:href="#marrows" startOffset="53%">马罗群岛</textPath></text>
+    <text dy="26" dx="0 52 52 52 52"><textPath xlink:href="#stellar" startOffset="50%">斯特拉尔湾</textPath></text>
+    <text dy="26" dx="0 52 58 52"><textPath xlink:href="#cliffs" startOffset="56.5%">盖尔悬崖</textPath></text>
+    <text dy="12" dx="0 52 52 52"><textPath xlink:href="#reach" startOffset="50%">皓寒之渚</textPath></text>
+  </g>
+</svg>
