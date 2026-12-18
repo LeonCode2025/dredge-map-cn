@@ -1,0 +1,29 @@
+{
+  "name": "dredge-map-cn",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "《渔帆暗涌》MapGenie 世界地图简体中文本地化",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node scripts/check-browser.mjs",
+    "sync": "node scripts/build.mjs --source"
+  },
+  "dependencies": {
+    "cheerio": "1.2.0",
+    "esbuild": "0.28.2",
+    "leaflet": "1.9.4",
+    "lucide": "1.94.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  }
+}

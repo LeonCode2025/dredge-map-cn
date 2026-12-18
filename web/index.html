@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#181f27">
+  <title>渔帆暗涌互动地图 | MapGenie</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./leaflet.css">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./chart.js"></script>
+</head>
+<body>
+  <main id="chart" aria-label="渔帆暗涌世界地图"></main>
+  <button id="backdrop" aria-label="收起侧栏" tabindex="-1"></button>
+  <aside id="left-sidebar" aria-label="地图筛选">
+    <header>
+      <img width="28" height="28" src="./mark.svg" alt="">
+      <b>MAP<span>GENIE</span></b>
+      <button id="help" title="地图说明" aria-label="地图说明" data-icon="info"></button>
+    </header>
+    <div class="title"><h1>渔帆暗涌</h1><span>世界地图</span></div>
+    <label id="searchbar">
+      <i data-icon="search"></i>
+      <input id="search" aria-label="搜索地图" type="search" placeholder="搜索地点、任务、鱼类…" autocomplete="off">
+      <kbd>/</kbd>
+    </label>
+    <div id="scroll">
+      <div id="categories">
+        <div class="actions">
+          <button id="show" data-icon="eye">全部显示</button>
+          <button id="hide" data-icon="eyeOff">全部隐藏</button>
+        </div>
+        <div id="filters"></div>
+        <h2>快速定位</h2>
+        <div id="regions"></div>
+      </div>
+      <div id="results" hidden></div>
+    </div>
+    <footer>
+      <div><span data-icon="checkCircle">探索进度</span><strong id="count"></strong></div>
+      <progress value="0" max="58" aria-label="探索进度"></progress>
+      <label><input id="hide-found" type="checkbox">隐藏已找到的地点</label>
+    </footer>
+  </aside>
+  <div class="control" id="left">
+    <button id="sidebar" aria-label="收起侧栏" aria-controls="left-sidebar" aria-expanded="true"></button>
+    <div class="stack">
+      <button id="zoom-in" aria-label="放大" data-icon="plus"></button>
+      <button id="zoom-out" aria-label="缩小" data-icon="minus"></button>
+    </div>
+    <button id="reset" aria-label="回到主海域" data-icon="reset"></button>
+  </div>
+  <button id="mobile-title" data-icon="search">渔帆暗涌</button>
+  <div class="control" id="right">
+    <button id="layers" aria-label="地图图层" aria-expanded="false" aria-controls="options" data-icon="layers"></button>
+    <button id="share" aria-label="复制地图链接" data-icon="share"></button>
+    <div id="options" hidden>
+      <label><input type="checkbox" id="grid" checked>坐标网格</label>
+      <label><input type="checkbox" id="labels" checked>海域名称</label>
+    </div>
+  </div>
+  <output id="coordinate" aria-label="网格坐标" aria-live="off">J8</output>
+  <button id="credits">独立示意图 · 数据说明</button>
+  <div id="toast" role="status"></div>
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog"><button aria-label="关闭" data-icon="x"></button></form>
+    <h2 id="about-title">关于这张海图</h2>
+    <p>这是《渔帆暗涌》的中文参考图，收录部分码头、任务、书籍和珍奇鱼类。海岸与点位为示意，鱼类和蒙面人按所在网格标注。游戏内请以实际位置为准。</p>
+    <p>点击带数字的标记可切换同地条目。点击「快速定位」里的海域名称，可前往南部冰区等区域。搜索支持中文、英文和网格坐标。</p>
+    <p>探索进度只保存在当前浏览器，不会同步至游戏存档或 MapGenie 账户。</p>
+    <a href="https://mapgenie.io/dredge/maps/world" rel="noopener" target="_blank">在 MapGenie 查看原版世界地图 ↗</a>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>DREDGE Interactive Map | Map Genie</title>
+  <meta name="csrf-token" content="not-a-real-token">
+  <meta name="description" content="Dredge World Map">
+</head>
+<body>
+  <aside id="left-sidebar" class="footer-large sticky">
+    <input aria-label="Search" placeholder="Search...">
+    <button title="Show All">Show All</button>
+    <div id="categories">Locations</div>
+    <section id="blobby-left"><div class="billboard">Ad</div></section>
+  </aside>
+  <div id="map"></div>
+  <div class="user-note">Greater Marrow</div>
+  <script>
+    window.mapData = {
+      "map": { "id": 12, "title": "World", "slug": "world" },
+      "groups": [{"title":"Locations","categories":[{"id":4,"title":"Dock","icon":"dock"}]}],
+      "locations": [
+        {"id":42, "category_id":4, "latitude":"0.12", "longitude":"-0.32", "title":"Greater Marrow", "description":"**Location:** [The Marrows](https://mapgenie.io/dredge/maps/world?locationIds=42)"},
+        {"id":43, "category_id":4, "title":"Little Marrow", "description":"Unreviewed sentence."}
+      ]
+    };
+    const search = document.querySelector('input')
+    search.addEventListener('input', () => {
+      const match = window.mapData.locations.find(point => point.title.includes(search.value))
+      document.querySelector('#map').textContent = match ? match.title : 'No Results Found'
+    })
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+import { atlas, grid } from './atlas.mjs'
+import { build } from 'esbuild'
+import { mkdir, readFile, writeFile, cp } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { makePage, sourceURL } from './page.mjs'
+
+const out = 'dist'
+await mkdir(out, { recursive: true })
+const options = { bundle: true, target: 'es2020', charset: 'utf8', minify: true }
+const result = await build({ ...options, entryPoints: ['src/runtime.js'], write: false })
+const bundle = result.outputFiles[0].text
+await writeFile(out + '/dredge-cn.js', bundle)
+await mkdir('release', { recursive:true })
+await writeFile('release/dredge-cn.user.js', `// ==UserScript==
+// @name         MapGenie 渔帆暗涌 · 简体中文
+// @namespace    https://github.com/LeonCode2025/dredge-map-cn
+// @version      0.1.0
+// @match        https://mapgenie.io/dredge/maps/world*
+// @run-at       document-start
+// @grant        none
+// ==/UserScript==
+` + bundle)
+
+await cp('release/dredge-cn.user.js', out + '/dredge-cn.user.js')
+
+if (process.argv[2] === '--source') {
+  const source = process.argv[3]
+    ? await readFile(process.argv[3], 'utf8')
+    : execFileSync('curl', ['-fsSL', '--proto', '=https', '--max-time', '60', sourceURL],
+      { maxBuffer: 40 * 1024 * 1024, encoding: 'utf8' })
+  const { html, audit } = makePage(source, bundle)
+  await mkdir('.cache', { recursive: true })
+  await writeFile('.cache/review.json', JSON.stringify(audit, null, 2))
+  await writeFile(out + '/index.html', html)
+  console.log('原站版生成成功。地点数 %d，移除广告容器 %d，待复核文本 %d。', audit.locations, audit.adCount, audit.review.length)
+} else {
+  await cp('web', out, { recursive: true })
+  await cp('node_modules/leaflet/dist/leaflet.css', out + '/leaflet.css')
+  await writeFile(out + '/atlas.svg', atlas())
+  await writeFile(out + '/grid.svg', grid())
+  await build({ ...options, entryPoints: ['src/chart.js'], outfile: out + '/chart.js' })
+  console.log('已生成独立地图和原站简中脚本。使用 npm run sync 从原页生成。')
+}
